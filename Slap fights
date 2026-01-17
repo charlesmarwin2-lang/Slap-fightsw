@@ -1,0 +1,205 @@
+--==================================================
+-- 🔑 KEY SYSTEM WINDOW
+--==================================================
+local CorrectKey = "Keyforslapfightshaiwje13" 
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local KeyWindow = Rayfield:CreateWindow({
+    Name = "Key System | Slap Fights Script",
+    LoadingTitle = "Checking Authorization...",
+    LoadingSubtitle = "By Villain Cha",
+    ConfigurationSaving = { Enabled = false }
+})
+
+local KeyTab = KeyWindow:CreateTab("Key", 4483362458)
+
+KeyTab:CreateSection("Get Your Key")
+
+-- Link 1 with Copy Button
+KeyTab:CreateButton({
+    Name = "📋 Copy Link 1 (LootLabs)",
+    Callback = function()
+        setclipboard("https://loot-link.com/s?yfOitjkH")
+        Rayfield:Notify({Title = "Clipboard", Content = "Link 1 copied!", Duration = 2})
+    end,
+})
+
+-- Link 2 with Copy Button
+KeyTab:CreateButton({
+    Name = "📋 Copy Link 2 (Linkvertise)",
+    Callback = function()
+        setclipboard("https://direct-link.net/1095690/qDWYfyHXTdOu")
+        Rayfield:Notify({Title = "Clipboard", Content = "Link 2 copied!", Duration = 2})
+    end,
+})
+
+KeyTab:CreateSection("Verification")
+
+KeyTab:CreateInput({
+    Name = "Enter Key",
+    PlaceholderText = "Paste key here...",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        if Text == CorrectKey then
+            Rayfield:Notify({Title = "Access Granted", Content = "Loadinggggg...", Duration = 3})
+            task.wait(0.5)
+            -- Cleanly close the first window
+            Rayfield:Destroy() 
+            task.wait(0.5)
+            -- Re-load library and main script
+            LoadMainScript()
+        else
+            Rayfield:Notify({Title = "Wrong Key", Content = "Please follow the links to get the key.", Duration = 3})
+        end
+    end,
+})
+
+--==================================================
+-- 📜 YOUR MAIN SCRIPT FUNCTION
+--==================================================
+function LoadMainScript()
+    -- Re-initiate library for the new window
+    local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+    
+    local Window = Rayfield:CreateWindow({
+        Name = "Slap Fights Script",
+        LoadingTitle = "Loadinggggg...",
+        LoadingSubtitle = "By Villain Cha",
+        ConfigurationSaving = { Enabled = false }
+    })
+
+    -- SERVICES
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local VirtualUser = game:GetService("VirtualUser")
+    local Workspace = game:GetService("Workspace")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local Player = Players.LocalPlayer
+
+    -- REMOTES
+    local DuelRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("DuelAction")
+    local RebirthRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Rebirth")
+
+    -- STATES
+    local AutoClick = false
+    local Auto2x = false
+    local AutoDuel = false
+    local AutoRebirth = false
+    local WalkSpeedValue = 18
+    local PowerPart = nil
+
+    -- AUTO CLICK
+    task.spawn(function()
+        while true do
+            task.wait(0.02)
+            if AutoClick then
+                pcall(function()
+                    VirtualUser:Button1Down(Vector2.new(0,0))
+                    VirtualUser:Button1Up(Vector2.new(0,0))
+                end)
+            end
+        end
+    end)
+
+    -- FIND 2X POWER
+    local function Find2xPower()
+        for _,v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                local n = v.Name:lower()
+                if n:find("2x") or n:find("power") then
+                    return v
+                end
+            end
+        end
+    end
+
+    -- TELEPORT TO 2X
+    RunService.Heartbeat:Connect(function()
+        if Auto2x then
+            local char = Player.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+            if not PowerPart or not PowerPart.Parent then PowerPart = Find2xPower() end
+            if PowerPart then hrp.CFrame = PowerPart.CFrame + Vector3.new(0, 3, 0) end
+        end
+    end)
+
+    -- AUTO DUEL
+    task.spawn(function()
+        while true do
+            task.wait(0.08)
+            if AutoDuel then
+                pcall(function()
+                    DuelRemote:FireServer("slap", {Percent = 0.9018494833295356})
+                end)
+            end
+        end
+    end)
+
+    -- AUTO REBIRTH
+    task.spawn(function()
+        while true do
+            task.wait(1)
+            if AutoRebirth then
+                pcall(function() RebirthRemote:FireServer() end)
+            end
+        end
+    end)
+
+    -- WALKSPEED
+    task.spawn(function()
+        while true do
+            task.wait(0.1)
+            if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+                Player.Character.Humanoid.WalkSpeed = WalkSpeedValue
+            end
+        end
+    end)
+
+    -- UI TABS
+    local MainTab = Window:CreateTab("💪Farming", 4483362458)
+    local DuelTab = Window:CreateTab("💪For Duel", 4483362458)
+
+    MainTab:CreateSlider({
+        Name = "👟 WalkSpeed",
+        Range = {16, 100},
+        Increment = 1,
+        Suffix = "Studs",
+        CurrentValue = 16,
+        Callback = function(v) WalkSpeedValue = v end,
+    })
+
+    MainTab:CreateToggle({
+        Name = "💪Auto Click (Optional)",
+        CurrentValue = false,
+        Callback = function(v) AutoClick = v end
+    })
+
+    MainTab:CreateToggle({
+        Name = "♻️ Auto Rebirth",
+        CurrentValue = false,
+        Callback = function(v) AutoRebirth = v end
+    })
+
+    MainTab:CreateToggle({
+        Name = "⚡ Auto Teleport to 2x Power",
+        CurrentValue = false,
+        Callback = function(v)
+            Auto2x = v
+            if v then PowerPart = Find2xPower() end
+        end
+    })
+
+    DuelTab:CreateToggle({
+        Name = "🥊Auto Slap",
+        CurrentValue = false,
+        Callback = function(v) AutoDuel = v end
+    })
+
+    Rayfield:Notify({
+        Title = "Loaded Successfully",
+        Content = "ENJOYYYYY!!!",
+        Duration = 5
+    })
+end
